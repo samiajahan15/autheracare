@@ -24,13 +24,14 @@ import LumiMatteCard from "./lumi-matte-card";
 import { isLumiMatte, isTeddyTint, groupShadeCards, shadeNumber } from "@/lib/catalog/shades";
 import FlavorGallery, { hasFlavorGallery } from "./flavor-gallery";
 import SkinTypeFilter from "./skin-type-filter";
+import MobileSkinPriceFilter from "./mobile-skin-price-filter";
 import { matchesSkinTypes, type SkinType } from "@/lib/catalog/skin-types";
 import CartContents from "./cart-contents";
 import Journal from "./journal";
 import CustomerReviews from "./customer-reviews";
 import type { Product } from "@/lib/catalog/types";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { Search, ShoppingBag, Menu, X, ChevronDown, Heart, Plus, Minus, ChevronUp, ChevronRight, ShieldCheck, Snowflake, Sun, Leaf, CloudRain, Flower2, Sparkles, Droplets, Activity, HandHeart, Coffee } from "lucide-react";
 
 function CampaignVideo({ src, title, onShop }: { src: string; title: string; onShop: () => void }) {
@@ -72,6 +73,14 @@ function FacebookIcon() {
 function InstagramIcon() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>;
 }
+function subscribeMobileCatalog(callback: () => void) {
+  const media = window.matchMedia("(max-width: 700px)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+const mobileCatalogSnapshot = () => window.matchMedia("(max-width: 700px)").matches;
+const serverCatalogSnapshot = () => false;
+
 const categoryIcons = { beauty: Sparkles, "hair-body": Droplets, "health-wellness": Activity, "personal-care": HandHeart, lifestyle: Coffee };
 
 const categoryVisualProducts: Record<ShoppingGroup, string[]> = {
@@ -123,6 +132,8 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
   const [searchSort, setSearchSort] = useState("relevance");
   const [priceRange, setPriceRange] = useState<[number, number] | null>(null);
   const [selectedSkinTypes, setSelectedSkinTypes] = useState<SkinType[]>([]);
+  const isMobileCatalog = useSyncExternalStore(subscribeMobileCatalog, mobileCatalogSnapshot, serverCatalogSnapshot);
+  const [catalogPage, setCatalogPage] = useState({ key: "", index: 0 });
   const maximumPrice = Math.max(10000, ...products.map(product => Math.ceil(product.price ?? 0)));
   const [brandQuery, setBrandQuery] = useState("");
   const brandCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -279,6 +290,16 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
     return product ? [{ step, product, number: index + 1 }] : [];
   });
   const shown = showRoutine ? routine.map(({ product }) => product) : grouped;
+  const paginateMobile = isMobileCatalog && (categoryPage || searchPage);
+  const catalogPageKey = JSON.stringify([tab, brand, query, searchSort, priceRange, selectedSkinTypes, shown.map(product => product.id)]);
+  const pageCount = Math.max(1, Math.ceil(shown.length / 8));
+  const pageIndex = catalogPage.key === catalogPageKey ? Math.min(catalogPage.index, pageCount - 1) : 0;
+  const visibleProducts = paginateMobile ? shown.slice(pageIndex * 8, pageIndex * 8 + 8) : shown;
+  function changeCatalogPage(index: number) {
+    setCatalogPage({ key: catalogPageKey, index });
+    document.getElementById("product-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const count = Object.values(cart).reduce((total, n) => total + n, 0);
   function chooseTab(value: Tab) { setMenuOpen(false); router.push(sectionHref(value)); }
   function chooseBrand(value: string) {  setMenuOpen(false); router.push(`/shop/collection${value ? `?brand=${encodeURIComponent(value)}` : ""}`); }
@@ -380,11 +401,13 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
         {searchPage ? <><form action="/search" role="search" className="search-page-form"><label className="screen-reader-only" htmlFor="search-page-query">Search products</label><input id="search-page-query" name="q" defaultValue={query} maxLength={160} placeholder="Search products, brands or categories…"/><button type="submit"><Search size={18}/> Search</button></form><div className="search-filters"><label>Category<select value={tab} onChange={event => setTab(event.target.value as Tab)}>{tabs.map(category => <option key={category} value={category}>{category === "Featured products" ? "All categories" : categoryLabel(category)}</option>)}</select></label><label>Brand<select value={brand} onChange={event => setBrand(event.target.value)}><option value="">All brands</option>{Array.from(new Set(products.map(product => product.brand))).sort().map(value => <option key={value}>{value}</option>)}</select></label><label>Sort by<select value={searchSort} onChange={event => setSearchSort(event.target.value)}><option value="relevance">Best match</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label><p role="status">{shown.length} {shown.length === 1 ? "product" : "products"}</p></div></> : null}
         {brand && <div className="active-filter"><span>{brand}{tab !== "Featured products" && <> <span aria-hidden="true">›</span> {tab}</>}</span><button onClick={() => setBrand("")} aria-label="Clear brand filter"><X size={14}/></button></div>}
         <div className={categoryPage || searchPage ? "product-listing-layout" : undefined}>
+        {(categoryPage || searchPage) && <MobileSkinPriceFilter selected={selectedSkinTypes} maximum={maximumPrice} active={priceRange !== null} onSelect={setSelectedSkinTypes} onApply={setPriceRange} onReset={() => setPriceRange(null)}/>}
         {(categoryPage || searchPage) && <div className="product-filter-sidebar"><PriceFilter key={maximumPrice} maximum={maximumPrice} active={priceRange !== null} onApply={setPriceRange} onReset={() => setPriceRange(null)}/><SkinTypeFilter selected={selectedSkinTypes} onChange={setSelectedSkinTypes}/></div>}
         <div id="product-panel" aria-label={ `${brand || tab} products`}>
           {selectedSkinTypes.length > 0 && <p className="price-filter-results" role="status">{shown.length} {shown.length === 1 ? "product" : "products"} for {selectedSkinTypes.join(", ")} skin</p>}
           {priceRange && <p className="price-filter-results" role="status">{shown.length} {shown.length === 1 ? "product" : "products"} from ৳{priceRange[0].toLocaleString()} to ৳{priceRange[1].toLocaleString()}</p>}
-          {showRoutine ? null : tab === "Lip care" && shown.length > 0 ? <LipCareWall cards={shown.map(renderProduct)} /> : <div className="product-grid">{shown.map(renderProduct)}</div>}
+          {showRoutine ? null : tab === "Lip care" && shown.length > 0 && !paginateMobile ? <LipCareWall cards={shown.map(renderProduct)} /> : <div className="product-grid">{visibleProducts.map(renderProduct)}</div>}
+          {paginateMobile && shown.length > 0 && <nav className="mobile-product-pagination" aria-label="Product pages"><p role="status">Showing {pageIndex * 8 + 1}–{Math.min((pageIndex + 1) * 8, shown.length)} of {shown.length} products</p><div><button type="button" disabled={pageIndex === 0} onClick={() => changeCatalogPage(pageIndex - 1)}>Previous</button><span>Page {pageIndex + 1} of {pageCount}</span><button type="button" disabled={pageIndex >= pageCount - 1} onClick={() => changeCatalogPage(pageIndex + 1)}>Next</button></div></nav>}
           {!shown.length && <div className="empty-state"><h2>{searchPage ? "No products match your search." : brand ? `${brand} products are coming soon.` : "No matching products."}</h2><p>{searchPage ? "Try another spelling or choose a different category or brand." : brand ? "We’re preparing the product details for this brand." : "Try another brand or product name."}</p>{searchPage ? <button onClick={() => {setBrand("");setTab("Featured products");}}>Clear category and brand filters</button> : <button onClick={() => {setBrand("");chooseTab("Featured products");}}>View featured products</button>}<Link className="search-browse-all" href="/shop/collection">Browse all products</Link></div>}
         </div>
         </div>

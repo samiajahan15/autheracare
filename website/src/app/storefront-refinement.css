@@ -718,3 +718,30 @@
   border-radius: 0;
   padding-inline: max(clamp(20px, 4vw, 64px), calc((100% - 1280px) / 2));
 }
+
+/* Mobile filters sit above the full-width, eight-product catalog page. */
+.mobile-skin-price-filter { display: none; }
+.mobile-product-pagination { margin-top: 24px; text-align: center; }
+.mobile-product-pagination p { font-size: 12px; color: #75646e; margin-bottom: 12px; }
+.mobile-product-pagination > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.mobile-product-pagination button { border: 1px solid #a62c58; border-radius: 20px; min-height: 42px; padding: 8px 18px; color: #a62c58; background: white; }
+.mobile-product-pagination button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 700px) {
+  .product-listing-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .product-listing-layout .product-filter-sidebar { display: none; }
+  .mobile-skin-price-filter { display: block; border: 1px solid #eadfe5; border-radius: 16px; padding: 12px; background: #fcf9fb; }
+  .mobile-skin-filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 2px 10px; font-size: 13px; }
+  .mobile-skin-filter-heading > button { font-size: 12px; color: #a62c58; padding: 6px; text-decoration: underline; }
+  .mobile-skin-option + .mobile-skin-option { border-top: 1px solid #eadfe5; }
+  .mobile-skin-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 8px; font-size: 13px; text-align: left; }
+  .mobile-skin-toggle[aria-expanded="true"] { color: #a62c58; font-weight: 600; }
+  .mobile-skin-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .mobile-skin-pricing .price-filter { margin: 0; padding: 14px 10px; border-radius: 10px; background: white; }
+  .mobile-skin-pricing .price-filter-heading { font-size: 16px; margin-bottom: 12px; padding-bottom: 10px; }
+  .mobile-skin-pricing .price-filter-values { flex-direction: row; justify-content: space-between; font-size: 13px; }
+  .mobile-skin-pricing .price-filter-apply { min-height: 42px; padding: 10px; }
+  .product-listing-layout .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  .product-listing-layout .product-photo { height: 170px; }
+  .product-listing-layout #product-panel { scroll-margin-top: 140px; }
+  .product-listing-layout .product-card-brand { overflow-wrap: anywhere; }
+}
