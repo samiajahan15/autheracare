@@ -9,6 +9,7 @@ import { productImageSource } from "./product-image";
 import { deduplicateProducts } from "./deduplicate";
 
 const productImageFallbacks: Record<string, string> = {
+  "pdf-12-003-1-neutrogena-hydro-boost-gel-cream-47-ml": "/products/neutrogena-hydro-boost-gel-cream-47ml-product-only.webp",
   "qtips-cotton-swabs-500": "/products/qtips-cotton-swabs-500-studio.webp",
   "pdf-18-087-1-g-u-m-sunstar-g-u-m-soft-picks-advanced-90-34": "/products/gum-soft-picks-advanced-270-studio.webp",
 };

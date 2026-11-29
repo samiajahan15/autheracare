@@ -3634,7 +3634,8 @@
       "name": "Hydro Boost Gel Cream",
       "category": "Face care",
       "size": "47 mL",
-      "editedImage": false
+      "editedImage": true,
+      "image": "/products/neutrogena-hydro-boost-gel-cream-47ml-product-only.webp"
     },
     {
       "id": "pdf-12-004-1-neutrogena-ultra-sheer-dry-touch-sunscreen-lotion-spf-60-88-ml",
