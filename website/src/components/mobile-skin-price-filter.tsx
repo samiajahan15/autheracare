@@ -1,25 +1,51 @@
 "use client";
 
-import { useId } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { SlidersHorizontal, UserRound, X } from "lucide-react";
 import PriceFilter from "./price-filter";
-import { skinTypes, type SkinType } from "@/lib/catalog/skin-types";
+import SkinTypeFilter from "./skin-type-filter";
+import type { SkinType } from "@/lib/catalog/skin-types";
 
 export default function MobileSkinPriceFilter({ selected, maximum, active, onSelect, onApply, onReset }: {
   selected: SkinType[]; maximum: number; active: boolean;
   onSelect: (values: SkinType[]) => void;
   onApply: (range: [number, number]) => void; onReset: () => void;
 }) {
+  const [panel, setPanel] = useState<"price" | "skin" | null>(null);
   const id = useId();
-  function choose(type?: SkinType) { onSelect(type ? [type] : []); onReset(); }
-  return <div className="mobile-skin-price-filter" aria-label="Skin type and pricing filters">
-    <div className="mobile-skin-filter-heading"><strong>Shop by skin type</strong><button type="button" onClick={() => choose()} aria-pressed={!selected.length}>All products</button></div>
-    {skinTypes.map(type => {
-      const open = selected.includes(type);
-      return <div className="mobile-skin-option" key={type}>
-        <button type="button" className="mobile-skin-toggle" aria-expanded={open} aria-controls={id + type} onClick={() => choose(open ? undefined : type)}><span>{type} skin</span><ChevronDown size={17}/></button>
-        {open && <div id={id + type} className="mobile-skin-pricing"><PriceFilter key={type + maximum} maximum={maximum} active={active} onApply={onApply} onReset={onReset}/></div>}
-      </div>;
-    })}
+  const priceButton = useRef<HTMLButtonElement>(null);
+  const skinButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  function close() {
+    setPanel(null);
+    (panel === "price" ? priceButton : skinButton).current?.focus();
+  }
+  useEffect(() => {
+    if (!panel) return;
+    closeButton.current?.focus();
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setPanel(null);
+        (panel === "price" ? priceButton : skinButton).current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [panel]);
+  return <div className="mobile-skin-price-filter" aria-label="Product filters">
+    {panel && <>
+      <button className="mobile-filter-backdrop" type="button" aria-label="Close filters" onClick={close}/>
+      <section className="mobile-filter-panel mobile-skin-pricing" id={id} aria-label={panel === "price" ? "Pricing filters" : "Skin type filters"}>
+        <button ref={closeButton} className="mobile-filter-close" type="button" aria-label="Close filter panel" onClick={close}><X size={20}/></button>
+        {panel === "price" ? <PriceFilter key={maximum} maximum={maximum} active={active} onApply={range => { onApply(range); close(); }} onReset={onReset}/> : <>
+          <SkinTypeFilter selected={selected} onChange={onSelect}/>
+          <button type="button" className="mobile-filter-done" onClick={close}>Show products</button>
+        </>}
+      </section>
+    </>}
+    <div className="mobile-filter-bar" aria-label="Filter controls">
+      <button ref={priceButton} type="button" aria-expanded={panel === "price"} aria-controls={panel === "price" ? id : undefined} onClick={() => setPanel(panel === "price" ? null : "price")}><SlidersHorizontal size={18}/><span>Pricing</span>{active && <span className="mobile-filter-dot" aria-label="Price filter applied"/>}</button>
+      <button ref={skinButton} type="button" aria-expanded={panel === "skin"} aria-controls={panel === "skin" ? id : undefined} onClick={() => setPanel(panel === "skin" ? null : "skin")}><UserRound size={18}/><span>Skin Type</span>{selected.length > 0 && <span className="mobile-filter-count">{selected.length}</span>}</button>
+    </div>
   </div>;
 }
