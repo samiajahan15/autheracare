@@ -772,3 +772,77 @@
   .product-listing-layout .product-card .preview-button { padding: 7px 4px; font-size: 9px; }
   .product-listing-layout .product-card .save-button { width: 28px; height: 28px; top: 4px; right: 4px; }
 }
+
+/* Match seasonal and hot-selling controls to the pink All Products button. */
+.winter-care-toolbar .winter-dropdown-trigger,
+.winter-care-collection-link,
+.hot-selling-browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #a52156;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px #7b244824;
+  transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+.winter-care-toolbar .winter-dropdown-trigger { justify-content: space-between; }
+.winter-care-toolbar .winter-dropdown-trigger:hover,
+.winter-care-collection-link:hover,
+.hot-selling-browse:hover {
+  background: #843151;
+  color: #fff;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #7b244830;
+}
+.winter-care-toolbar .winter-dropdown-trigger:focus-visible,
+.winter-care-collection-link:focus-visible,
+.hot-selling-browse:focus-visible {
+  outline: 2px solid #843151;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-care-toolbar .winter-dropdown-trigger,
+  .winter-care-collection-link,
+  .hot-selling-browse { transition: none; }
+  .winter-care-toolbar .winter-dropdown-trigger:hover,
+  .winter-care-collection-link:hover,
+  .hot-selling-browse:hover { transform: none; }
+}
+
+/* Use the same pink pill style for phone-only catalog filters. */
+@media (max-width: 700px) {
+  .mobile-filter-bar > button {
+    min-height: 44px;
+    padding: 12px 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #a52156;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px #7b244824;
+    transition: background 200ms ease, box-shadow 200ms ease;
+  }
+  .mobile-filter-bar > button:hover,
+  .mobile-filter-bar > button[aria-expanded="true"] {
+    background: #843151;
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 7px 18px #7b244830;
+  }
+  .mobile-filter-bar > button:focus-visible { outline: 2px solid #843151; outline-offset: 4px; }
+  .mobile-filter-bar .mobile-filter-dot { background: #fff; }
+  .mobile-filter-bar .mobile-filter-count { background: #fff; color: #a52156; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .mobile-filter-bar > button { transition: none; }
+}
