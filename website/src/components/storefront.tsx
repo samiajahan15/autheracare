@@ -307,7 +307,7 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
   const [winterCategory, setWinterCategory] = useState("");
   const [season, setSeason] = useState<Season>("Winter");
   const featuredIds = new Set(isHomepage ? shown.map(product => product.id) : []);
-  const winterProducts = groupShadeCards(discoveryProducts.filter(product => (season === "Winter" || !featuredIds.has(product.id)) && !(shown.some(isLumiMatte) && isLumiMatte(product)) && !(shown.some(isTeddyTint) && isTeddyTint(product)) && isSeasonalCareProduct(product, season)));
+  const winterProducts = groupShadeCards(discoveryProducts.filter(product => (season === "Winter" || season === "Summer" || !featuredIds.has(product.id)) && !(shown.some(isLumiMatte) && isLumiMatte(product)) && !(shown.some(isTeddyTint) && isTeddyTint(product)) && isSeasonalCareProduct(product, season)));
   const winterCategories = Array.from(new Set(winterProducts.map(product => product.category)));
   const visibleWinterProducts = winterProducts.filter(product => !winterCategory || product.category === winterCategory);
   const hotSellingProducts = hotSellingProductIds.flatMap(id => {

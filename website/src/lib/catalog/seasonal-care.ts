@@ -1,5 +1,6 @@
 import type { Product } from "./types";
 import { isWinterCareProduct } from "./winter-care";
+import { isSummerCareProduct } from "./summer-care";
 
 export const seasons = ["Winter", "Summer", "Autumn", "Monsoon", "Spring"] as const;
 export type Season = typeof seasons[number];
@@ -12,9 +13,9 @@ export const seasonDescriptions: Record<Season, string> = {
 };
 export function isSeasonalCareProduct(product: Product, season: Season) {
   if (season === "Winter") return isWinterCareProduct(product);
+  if (season === "Summer") return isSummerCareProduct(product);
   if (!["Face care", "Body care", "Lip care", "Hair care"].includes(product.category)) return false;
   const patterns = {
-    Summer: /sunscreen|\bspf\b|ultra.light|cleanser|face wash|aloe|moisturizing gel/i,
     Autumn: /moisturi[sz]|hydrat|barrier|gentle|lip balm|conditioner/i,
     Monsoon: /cleanser|face wash|shampoo|scalp|anti.dandruff|oil.free|lightweight/i,
     Spring: /gentle|cleanser|hydrat|vitamin c|sunscreen|\bspf\b/i,
