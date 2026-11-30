@@ -4,7 +4,7 @@ import { isWinterCareProduct } from "./winter-care";
 export const seasons = ["Winter", "Summer", "Autumn", "Monsoon", "Spring"] as const;
 export type Season = typeof seasons[number];
 export const seasonDescriptions: Record<Season, string> = {
-  Winter: "Comfort for colder days. Explore moisturizers, hydrating serums, lip balm, and nourishing care for skin and hair.",
+  Winter: "Comfort for colder days. Explore our curated moisturizers, body creams, lip care, hydrating cleansers, hand and foot creams, and barrier care.",
   Summer: "Care for sunny days. Explore sunscreen, lightweight hydration, and refreshing cleansers.",
   Autumn: "Ease into cooler days with nourishing moisturizers, gentle cleansing, and barrier care.",
   Monsoon: "Refresh your rainy-day routine with cleansers, scalp care, and lightweight hydration.",

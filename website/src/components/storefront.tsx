@@ -307,7 +307,7 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
   const [winterCategory, setWinterCategory] = useState("");
   const [season, setSeason] = useState<Season>("Winter");
   const featuredIds = new Set(isHomepage ? shown.map(product => product.id) : []);
-  const winterProducts = groupShadeCards(discoveryProducts.filter(product => !featuredIds.has(product.id) && !(shown.some(isLumiMatte) && isLumiMatte(product)) && !(shown.some(isTeddyTint) && isTeddyTint(product)) && isSeasonalCareProduct(product, season)));
+  const winterProducts = groupShadeCards(discoveryProducts.filter(product => (season === "Winter" || !featuredIds.has(product.id)) && !(shown.some(isLumiMatte) && isLumiMatte(product)) && !(shown.some(isTeddyTint) && isTeddyTint(product)) && isSeasonalCareProduct(product, season)));
   const winterCategories = Array.from(new Set(winterProducts.map(product => product.category)));
   const visibleWinterProducts = winterProducts.filter(product => !winterCategory || product.category === winterCategory);
   const hotSellingProducts = hotSellingProductIds.flatMap(id => {
@@ -541,15 +541,3 @@ export default function Home({ products, catalogUnavailable = false, categoryPag
     <dialog ref={dialogRef} className={`shop-dialog${modal === "bag" ? " cart-drawer" : ""}`} aria-labelledby="shop-dialog-title" onCancel={() => setModal(null)} onClick={e => {if(e.target===e.currentTarget)setModal(null);}}><div className="dialog-heading"><h2 id="shop-dialog-title">{modal === "bag" ? "Shopping cart" : modal ? modal.brand : ""}</h2><button className="icon-button" aria-label="Close dialog" onClick={() => setModal(null)}><X/></button></div>{modal === "bag" ? <CartContents products={products} cart={cart} onAdjust={adjust} onClose={()=>setModal(null)}/> : modal && <div className="product-detail">{modal.image && <div className="detail-photo"><ProductImage src={modal.image} alt={modal.name} fill sizes="400px"/></div>}<span className="category-label">{modal.category}</span><h3>{modal.name}</h3>{modal.description && <p className="product-description">{modal.description}</p>}{modal.size && <p className="product-size">{modal.size}</p>}<ProductPrice product={modal}/>{!modal.size && <p>Available sizes will be added soon.</p>}{modal.editedImage && <p className="campaign-note">Product image prepared from supplied artwork.</p>}<button className="detail-add" onClick={()=>adjust(modal.id,1)}>{cart[modal.id] ? `In cart (${cart[modal.id]})` : "Add to cart"}</button><a href="https://www.facebook.com/Authera.Skincare" target="_blank" rel="noopener noreferrer">Enquire on Facebook</a></div>}</dialog>
   </>;
 }
-
-
-
-
-
-
-
-
-
-
-
-
